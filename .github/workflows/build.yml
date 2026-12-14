@@ -1,0 +1,57 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build STB Agent
+        run: |
+          flutter create --platforms=android --org com.stbremote --project-name stb_agent build/agent
+          cp -r agent/. build/agent/
+          rm -rf build/agent/test
+          python3 tools/patch_manifest.py build/agent/android/app/src/main/AndroidManifest.xml agent
+          cd build/agent
+          flutter pub get
+          flutter build apk --release --no-shrink
+
+      - name: Build Controller
+        run: |
+          flutter create --platforms=android --org com.stbremote --project-name stb_controller build/controller
+          cp -r controller/. build/controller/
+          rm -rf build/controller/test
+          python3 tools/patch_manifest.py build/controller/android/app/src/main/AndroidManifest.xml controller
+          cd build/controller
+          flutter pub get
+          flutter build apk --release --no-shrink
+
+      - name: Siapkan file APK
+        run: |
+          mkdir -p out
+          cp build/agent/build/app/outputs/flutter-apk/app-release.apk out/STB-Agent.apk
+          cp build/controller/build/app/outputs/flutter-apk/app-release.apk out/STB-Controller.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: STB-Agent-APK
+          path: out/STB-Agent.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: STB-Controller-APK
+          path: out/STB-Controller.apk
