@@ -29,6 +29,13 @@ jobs:
           cd build/agent
           flutter pub get
           flutter build apk --release --no-shrink
+          mkdir -p ../../out
+          cp build/app/outputs/flutter-apk/app-release.apk ../../out/STB-Agent.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: STB-Agent-APK
+          path: out/STB-Agent.apk
 
       - name: Build Controller
         run: |
@@ -36,20 +43,43 @@ jobs:
           cp -r controller/. build/controller/
           rm -rf build/controller/test
           python3 tools/patch_manifest.py build/controller/android/app/src/main/AndroidManifest.xml controller
+          python3 - <<'PY'
+          import os
+          d = 'build/controller/android'
+          kts = """subprojects {
+              afterEvaluate {
+                  if (project.extensions.findByName("android") != null) {
+                      configure<com.android.build.gradle.BaseExtension> {
+                          compileSdkVersion(36)
+                      }
+                  }
+              }
+          }
+
+          """
+          groovy = """subprojects {
+              afterEvaluate { project ->
+                  if (project.hasProperty('android')) {
+                      project.android {
+                          compileSdkVersion 36
+                      }
+                  }
+              }
+          }
+
+          """
+          for name, block in (('build.gradle.kts', kts), ('build.gradle', groovy)):
+              p = os.path.join(d, name)
+              if os.path.exists(p):
+                  s = open(p).read()
+                  open(p, 'w').write(block + s)
+                  print('patched', p)
+                  break
+          PY
           cd build/controller
           flutter pub get
           flutter build apk --release --no-shrink
-
-      - name: Siapkan file APK
-        run: |
-          mkdir -p out
-          cp build/agent/build/app/outputs/flutter-apk/app-release.apk out/STB-Agent.apk
-          cp build/controller/build/app/outputs/flutter-apk/app-release.apk out/STB-Controller.apk
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: STB-Agent-APK
-          path: out/STB-Agent.apk
+          cp build/app/outputs/flutter-apk/app-release.apk ../../out/STB-Controller.apk
 
       - uses: actions/upload-artifact@v4
         with:
