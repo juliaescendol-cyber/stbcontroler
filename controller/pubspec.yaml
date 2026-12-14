@@ -1,0 +1,20 @@
+name: stb_controller
+description: Aplikasi HP untuk mengontrol STB Android (root).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  shared_preferences: ^2.3.0
+  file_picker: ^8.1.2
+  path_provider: ^2.1.4
+  gal: ^2.3.0
+  share_plus: ^10.1.4
+
+flutter:
+  uses-material-design: true
