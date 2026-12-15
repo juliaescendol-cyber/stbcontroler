@@ -2,7 +2,7 @@
 
 Dua aplikasi Flutter:
 
-- **STB Agent** dipasang di STB Android yang sudah root (diuji target: B860H V5.0, Android 10).
+- **STB Agent** dipasang di STB Android yang sudah root (diuji target: B860H V5.0, Android 10 Dan bisa berjalan di versi android diatasnya).
 - **STB Controller** dipasang di HP (tidak perlu root).
 
 Fitur v1: pairing kode, remote (D-pad, volume, media, power), ketik teks, lihat layar + tap/swipe, file manager (unggah, unduh, hapus, rename, folder baru, install APK di STB), terminal root, reboot. Koneksi: WiFi lokal, internet lewat VPN (Tailscale), atau otomatis.
